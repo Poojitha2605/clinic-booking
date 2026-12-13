@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { AppError } from "./errorHandler.js";
 
 export function requireRole(role) {
   return (req, res, next) => {
@@ -6,10 +7,10 @@ export function requireRole(role) {
     try {
       req.user = jwt.verify(token, process.env.JWT_SECRET);
     } catch {
-      return res.status(401).json({ message: "Please log in" });
+      return next(new AppError(401, "Please log in"));
     }
     if (role && req.user.role !== role) {
-      return res.status(403).json({ message: "Not allowed" });
+      return next(new AppError(403, "Not allowed"));
     }
     next();
   };
